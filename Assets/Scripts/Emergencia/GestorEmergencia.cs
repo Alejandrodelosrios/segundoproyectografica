@@ -16,6 +16,9 @@ public class GestorEmergencia : MonoBehaviour
     public void IniciarEmergencia()
     {
         Debug.Log("!Empezo la emergencia!");
+        foreach (PersonaEvacuando p in FindObjectsByType<PersonaEvacuando>()){
+           p.Evacuar(); 
+        }
         alIniciarEmergencia.Invoke();
     }
 }

@@ -1,32 +1,134 @@
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.AI;
 
+// Una persona del edificio. Antes de la alarma camina entre puntos de su piso;
+// al sonar, evacúa al punto de encuentro. Si es desorientada, se queda quieta
+// hasta que el jugador la guíe con Guiar().
 public class PersonaEvacuando : MonoBehaviour
 {
-    [SerializeField] Transform puntoEncuentro;
+    public enum Estado { Actividad, Evacuando, Quieta, Salvada }
+
+    [Header("Referencias")]
+    [SerializeField] Transform puntoEncuentro;   // si queda vacío, busca un objeto llamado "PuntoEncuentro"
     [SerializeField] Transform cuerpo;
+
+    [Header("Actividad antes de la alarma")]
+    [SerializeField] int piso = 0;                                   // usa los PuntoRuta de este piso
+    [SerializeField] Vector2 esperaEntrePuntos = new Vector2(2f, 6f);
+
+    [Header("Velocidades (se sortea una por persona)")]
+    [SerializeField] Vector2 velocidadCaminar = new Vector2(1.2f, 2f);
+    [SerializeField] Vector2 velocidadEvacuar = new Vector2(2.8f, 4.2f);
+
+    [Header("Comportamiento")]
+    [SerializeField] bool desorientada;
+
+    [Header("Rebote al caminar")]
     [SerializeField] float alturaRebote = 0.12f;
     [SerializeField] float pasosPorSegundo = 3f;
 
+    public Estado EstadoActual { get; private set; } = Estado.Actividad;
+    public bool Salvada => EstadoActual == Estado.Salvada;
+    public bool Desorientada => desorientada;
+
     NavMeshAgent agente;
-    Vector3 positionCuerpo;
+    Vector3 posicionCuerpo;
+    PuntoRuta[] ruta;
+    float espera;
+    float rapidezCaminar, rapidezEvacuar;
 
     void Awake()
     {
         agente = GetComponent<NavMeshAgent>();
-        positionCuerpo = cuerpo.localPosition;
+        posicionCuerpo = cuerpo.localPosition;
+        rapidezCaminar = Random.Range(velocidadCaminar.x, velocidadCaminar.y);
+        rapidezEvacuar = Random.Range(velocidadEvacuar.x, velocidadEvacuar.y);
+
+        if (puntoEncuentro == null)
+        {
+            GameObject go = GameObject.Find("PuntoEncuentro");
+            if (go != null) puntoEncuentro = go.transform;
+        }
     }
 
-    public void Evacuar()
+    void Start()
     {
-        agente.SetDestination(puntoEncuentro.position);
+        // Solo los puntos de ruta de mi piso.
+        PuntoRuta[] todos = FindObjectsByType<PuntoRuta>();
+        System.Collections.Generic.List<PuntoRuta> mios = new System.Collections.Generic.List<PuntoRuta>();
+        foreach (PuntoRuta p in todos)
+        {
+            if (p.piso == piso) mios.Add(p);
+        }
+        ruta = mios.ToArray();
+
+        agente.speed = rapidezCaminar;
+        IrAlSiguientePunto();
     }
 
     void Update()
     {
-        float rapidez = agente.velocity.magnitude / agente.speed;
-        float rebote = Mathf.Abs(Mathf.Sin(Time.time * pasosPorSegundo * Mathf.PI)) * alturaRebote * rapidez;      
-        cuerpo.localPosition = positionCuerpo + Vector3.up * rebote;
+        Rebotar();
+
+        if (EstadoActual == Estado.Actividad)
+        {
+            if (ruta.Length == 0 || !HaLlegado()) return;
+            espera -= Time.deltaTime;
+            if (espera <= 0f) IrAlSiguientePunto();
+        }
+        else if (EstadoActual == Estado.Evacuando && HaLlegado())
+        {
+            EstadoActual = Estado.Salvada;
+            agente.ResetPath();
+            Debug.Log(name + " llegó al punto de encuentro.");
+        }
+    }
+
+    void IrAlSiguientePunto()
+    {
+        if (ruta == null || ruta.Length == 0) return;
+        agente.SetDestination(ruta[Random.Range(0, ruta.Length)].transform.position);
+        espera = Random.Range(esperaEntrePuntos.x, esperaEntrePuntos.y);
+    }
+
+    // La llama el GestorEmergencia cuando suena la alarma.
+    public void Evacuar()
+    {
+        if (EstadoActual == Estado.Salvada) return;
+
+        if (desorientada)
+        {
+            EstadoActual = Estado.Quieta;
+            agente.ResetPath();   // se queda parada hasta que la guíen
+            return;
+        }
+        IrAlPuntoDeEncuentro();
+    }
+
+    // La llamará el jugador con la tecla E (Bloque 2).
+    public void Guiar()
+    {
+        if (EstadoActual == Estado.Quieta) IrAlPuntoDeEncuentro();
+    }
+
+    void IrAlPuntoDeEncuentro()
+    {
+        EstadoActual = Estado.Evacuando;
+        agente.speed = rapidezEvacuar;
+        agente.SetDestination(puntoEncuentro.position);
+    }
+
+    bool HaLlegado()
+    {
+        return !agente.pathPending
+            && agente.remainingDistance <= agente.stoppingDistance + 0.3f
+            && (!agente.hasPath || agente.velocity.sqrMagnitude < 0.01f);
+    }
+
+    void Rebotar()
+    {
+        float rapidez = agente.velocity.magnitude / Mathf.Max(agente.speed, 0.01f);
+        float rebote = Mathf.Abs(Mathf.Sin(Time.time * pasosPorSegundo * Mathf.PI)) * alturaRebote * rapidez;
+        cuerpo.localPosition = posicionCuerpo + Vector3.up * rebote;
     }
 }
