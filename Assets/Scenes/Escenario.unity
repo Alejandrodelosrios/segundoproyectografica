@@ -8393,6 +8393,72 @@ Mesh:
       - serializedVersion: 1
         m_IndexStart: 0
         m_IndexCount: 0
+--- !u!1 &805730072
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 805730074}
+  - component: {fileID: 805730073}
+  - component: {fileID: 805730075}
+  m_Layer: 0
+  m_Name: ZonaHumo
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!65 &805730073
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 805730072}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 12.300285, y: 0, z: 5.69655}
+  m_Center: {x: 0.038858414, y: 0, z: -0.19817758}
+--- !u!4 &805730074
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 805730072}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 6.5, y: 1.36, z: 2.74}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &805730075
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 805730072}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1c716f8db01ca6248ac764704405b6c5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ZonaHumo
 --- !u!1 &822347739
 GameObject:
   m_ObjectHideFlags: 0
@@ -11368,6 +11434,7 @@ GameObject:
   - component: {fileID: 1985606572}
   - component: {fileID: 1985606574}
   - component: {fileID: 1985606573}
+  - component: {fileID: 1985606575}
   m_Layer: 7
   m_Name: Jugador
   m_TagString: Untagged
@@ -11410,6 +11477,9 @@ MonoBehaviour:
   velocidadCaminar: 3.2
   velocidadCorrer: 5.4
   gravedad: -20
+  proporcionAgachado: 0.55
+  velocidadAgachado: 1.6
+  suavizado: 10
   sensibilidad: 0.12
   limiteVertical: 85
 --- !u!143 &1985606571
@@ -11468,7 +11538,11 @@ MonoBehaviour:
   vidaMaxima: 100
   danoPorSegundo: 20
   segundosEnLlamas: 2
+  danoHumoDePie: 6
+  danoHumoAgachado: 1.5
   controlador: {fileID: 1985606570}
+  humo: {fileID: 1772883861}
+  zonaHumo: {fileID: 805730075}
   barraVida: {fileID: 1698979137}
   pantallaRoja: {fileID: 1997443550}
   llamasEnVista: {fileID: 507442089}
@@ -11571,6 +11645,20 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &1985606575
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1985606568}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c1092c04fe1910e4a8cff899c8bb8366, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InteractuarJugador
+  camara: {fileID: 330585546}
+  alcance: 3
 --- !u!43 &1995630471
 Mesh:
   m_ObjectHideFlags: 0
@@ -12615,3 +12703,4 @@ SceneRoots:
   - {fileID: 881350273}
   - {fileID: 1891112445}
   - {fileID: 481356579}
+  - {fileID: 805730074}

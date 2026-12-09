@@ -6,7 +6,7 @@ using UnityEngine.AI;
 // hasta que el jugador la guíe con Guiar().
 public class PersonaEvacuando : MonoBehaviour
 {
-    public enum Estado { Actividad, Evacuando, Quieta, Salvada }
+    public enum Estado { Actividad, Evacuando, Quieta, Siguiendo, Salvada }
 
     [Header("Referencias")]
     [SerializeField] Transform puntoEncuentro;   // si queda vacío, busca un objeto llamado "PuntoEncuentro"
@@ -82,6 +82,22 @@ public class PersonaEvacuando : MonoBehaviour
             agente.ResetPath();
             Debug.Log(name + " llegó al punto de encuentro.");
         }
+                else if (EstadoActual == Estado.Siguiendo)
+        {
+            // Cerca del patio, deja de seguirte y evacúa sola.
+            if (Vector3.Distance(transform.position, puntoEncuentro.position) < 6f)
+            {
+                IrAlPuntoDeEncuentro();
+            }
+            else if (Vector3.Distance(transform.position, objetivo.position) > 2.5f)
+            {
+                agente.SetDestination(objetivo.position);
+            }
+            else
+            {
+                agente.ResetPath();
+            }
+        }
     }
 
     void IrAlSiguientePunto()
@@ -105,10 +121,15 @@ public class PersonaEvacuando : MonoBehaviour
         IrAlPuntoDeEncuentro();
     }
 
-    // La llamará el jugador con la tecla E (Bloque 2).
-    public void Guiar()
+    Transform objetivo;
+
+    // La llama el jugador con la tecla E: la persona lo sigue.
+    public void Guiar(Transform jugador)
     {
-        if (EstadoActual == Estado.Quieta) IrAlPuntoDeEncuentro();
+      if (EstadoActual != Estado.Quieta) return;
+      objetivo = jugador;
+      EstadoActual = Estado.Siguiendo;
+      agente.speed = rapidezEvacuar;   
     }
 
     void IrAlPuntoDeEncuentro()

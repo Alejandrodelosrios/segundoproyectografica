@@ -11,9 +11,14 @@ public class SaludJugador : MonoBehaviour
     [SerializeField] float vidaMaxima = 100f;
     [SerializeField] float danoPorSegundo = 20f;
     [SerializeField] float segundosEnLlamas = 2f;   // sigue ardiendo un rato después de salir del fuego
+
+    [SerializeField] float danoHumoDePie = 6f;
+    [SerializeField] float danoHumoAgachado = 1.5f;
  
     [Header("Referencias")]
     [SerializeField] ControladorPrimeraPersona controlador;
+    [SerializeField] HumoAmbiente humo;
+    [SerializeField] ZonaHumo zonaHumo;
     [SerializeField] Slider barraVida;
     [SerializeField] Image pantallaRoja;
     [SerializeField] ParticleSystem llamasEnVista;
@@ -65,7 +70,19 @@ public class SaludJugador : MonoBehaviour
             }
         }
  
+        AplicarHumo();
+        if (derrotado) return;
         MostrarQuemadura(ardiendo);
+    }
+
+    void AplicarHumo()
+    {
+        if (humo == null || !humo.Activo || zonaHumo == null || !zonaHumo.JugadorDentro) return;
+
+        float dano = controlador.Agachado ? danoHumoAgachado : danoHumoDePie;
+        vida -= dano * humo.Nivel * Time.deltaTime;
+        barraVida.value = vida;
+        if (vida <= 0f) Perder();
     }
  
     void MostrarQuemadura(bool ardiendo)
