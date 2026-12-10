@@ -30,6 +30,7 @@ public class PersonaEvacuando : MonoBehaviour
     public Estado EstadoActual { get; private set; } = Estado.Actividad;
     public bool Salvada => EstadoActual == Estado.Salvada;
     public bool Desorientada => desorientada;
+    public bool Herida => desorientada;
 
     NavMeshAgent agente;
     Vector3 posicionCuerpo;

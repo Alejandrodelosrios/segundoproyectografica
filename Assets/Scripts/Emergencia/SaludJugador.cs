@@ -28,6 +28,8 @@ public class SaludJugador : MonoBehaviour
     float vida;
     float tiempoEnLlamas;   // segundos que le quedan ardiendo
     bool derrotado;
+
+    public bool Muerto => derrotado;
  
     void Start()
     {
@@ -118,7 +120,6 @@ public class SaludJugador : MonoBehaviour
         controlador.enabled = false;   // ya no se mueve, y su OnDisable libera el ratón
         llamasEnVista.Stop();
         sonidoQuemadura.Stop();
-        mensajeFinal.SetActive(true);
         Debug.Log("El jugador se quemó.");
     }
 }
