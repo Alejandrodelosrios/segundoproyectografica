@@ -76,6 +76,15 @@ public class GestorResultados : MonoBehaviour
         return n;
     }
 
+    bool AlgunPulsadorActivado()
+    {
+        foreach (Pulsador p in FindObjectsByType<Pulsador>())
+        {
+            if (p.Activado) return true;
+        }
+        return false;
+    }
+
     void Terminar(bool llegó)
     {
         terminado = true;
@@ -91,7 +100,7 @@ public class GestorResultados : MonoBehaviour
 
         int misiones = 0;
         if (heridasSalvadas >= heridosRequeridos) misiones++;
-        if (pulsador != null && pulsador.Activado) misiones++;
+        if (AlgunPulsadorActivado()) misiones++;
 
         bool exito = llegó && !salud.Muerto && heridasSalvadas >= heridosRequeridos;
 
