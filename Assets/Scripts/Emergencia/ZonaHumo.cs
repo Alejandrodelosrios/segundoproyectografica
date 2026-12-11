@@ -19,7 +19,7 @@ public class ZonaHumo : MonoBehaviour
     void Awake()
     {
         caja = GetComponent<BoxCollider>();
-        SaludJugador salud = FindFirstObjectByType<SaludJugador>();
+        SaludJugador salud = FindAnyObjectByType<SaludJugador>();
         if (salud != null) jugador = salud.transform;
     }
 

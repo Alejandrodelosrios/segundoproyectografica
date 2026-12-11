@@ -140,6 +140,15 @@ public class PersonaEvacuando : MonoBehaviour
         agente.SetDestination(puntoEncuentro.position);
     }
 
+    // La llama RutaBloqueada: vuelve a pedir la ruta al punto de encuentro.
+    public void Recalcular()
+    {
+        if (EstadoActual == Estado.Evacuando)
+        {
+            agente.SetDestination(puntoEncuentro.position);
+        }
+    }
+
     bool HaLlegado()
     {
         return !agente.pathPending

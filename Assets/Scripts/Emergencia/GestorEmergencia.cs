@@ -13,12 +13,20 @@ public class GestorEmergencia : MonoBehaviour
         Invoke(nameof(IniciarEmergencia), segundosAntesDeEmpezar);        
     }
 
-    public void IniciarEmergencia()
+       public void IniciarEmergencia()
     {
         Debug.Log("!Empezo la emergencia!");
-        foreach (PersonaEvacuando p in FindObjectsByType<PersonaEvacuando>()){
-           p.Evacuar(); 
+        foreach (PersonaEvacuando p in FindObjectsByType<PersonaEvacuando>())
+        {
+            p.Evacuar();
         }
+
+        SenalizacionEmergencia senalizacion = FindAnyObjectByType<SenalizacionEmergencia>();
+        if (senalizacion != null) senalizacion.Activar();
+
+        RutaBloqueada ruta = FindAnyObjectByType<RutaBloqueada>();
+        if (ruta != null) ruta.Iniciar();
+
         alIniciarEmergencia.Invoke();
     }
 }
