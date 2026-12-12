@@ -90,19 +90,29 @@ public class GestorResultados : MonoBehaviour
         terminado = true;
         float tiempo = Time.time - inicio;
 
-        int salvadas = 0, heridasSalvadas = 0;
+        int salvadas = 0, heridasSalvadas = 0, totalHeridas = 0, puntaje = 0;
         foreach (PersonaEvacuando p in personas)
         {
+            if (p.Herida) totalHeridas++;
             if (!p.Salvada) continue;
             salvadas++;
-            if (p.Herida) heridasSalvadas++;
+            if (p.Herida)
+            {
+                heridasSalvadas++;
+                puntaje += p.Puntos;
+            }
         }
 
         int misiones = 0;
         if (heridasSalvadas >= heridosRequeridos) misiones++;
-        if (AlgunPulsadorActivado()) misiones++;
+        if (AlgunPulsadorActivado())
+        {
+            misiones++;
+            puntaje += 100;
+        }
 
         bool exito = llegó && !salud.Muerto && heridasSalvadas >= heridosRequeridos;
+        if (exito) puntaje += 200;
 
         controlador.enabled = false;
         if (pantallaRoja != null) pantallaRoja.SetActive(false);
@@ -111,8 +121,9 @@ public class GestorResultados : MonoBehaviour
             (exito ? "SIMULACRO EXITOSO" : "SIMULACRO FALLIDO") + "\n\n" +
             "Tiempo de evacuación: " + Mathf.RoundToInt(tiempo) + " s\n" +
             "Personas salvadas: " + salvadas + " de " + personas.Length + "\n" +
-            "Heridos rescatados: " + heridasSalvadas + " de " + heridosRequeridos + "\n" +
-            "Misiones cumplidas: " + misiones + " de 2\n\n" +
+            "Desorientados rescatados: " + heridasSalvadas + " de " + totalHeridas + "\n" +
+            "Misiones cumplidas: " + misiones + " de 2\n" +
+            "PUNTAJE TOTAL: " + puntaje + "\n\n" +
             "Presiona R para reiniciar";
     }
 }

@@ -23,6 +23,10 @@ public class PersonaEvacuando : MonoBehaviour
     [Header("Comportamiento")]
     [SerializeField] bool desorientada;
 
+    [Header("Puntaje (solo desorientados)")]
+    [SerializeField] int puntos = 100;
+    [SerializeField] bool fija;
+
     [Header("Rebote al caminar")]
     [SerializeField] float alturaRebote = 0.12f;
     [SerializeField] float pasosPorSegundo = 3f;
@@ -31,6 +35,7 @@ public class PersonaEvacuando : MonoBehaviour
     public bool Salvada => EstadoActual == Estado.Salvada;
     public bool Desorientada => desorientada;
     public bool Herida => desorientada;
+    public int Puntos => puntos;
 
     NavMeshAgent agente;
     Vector3 posicionCuerpo;
@@ -62,6 +67,7 @@ public class PersonaEvacuando : MonoBehaviour
             if (p.piso == piso) mios.Add(p);
         }
         ruta = mios.ToArray();
+        if (fija) ruta = new PuntoRuta[0];
 
         agente.speed = rapidezCaminar;
         IrAlSiguientePunto();
